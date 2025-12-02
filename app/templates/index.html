@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniChain V3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --bg-body: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-link {
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-muted);
+            padding: 0.5rem;
+            border-radius: 6px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Views */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Cards & Grids */
+        .card {
+            background: var(--bg-card);
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        /* Lists */
+        .list-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .modal-body {
+            font-family: monospace;
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        /* Tables */
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .details-table th,
+        .details-table td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .details-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="brand">MiniChain V3</div>
+        <div class="nav-links">
+            <div class="nav-link active" onclick="switchView('home')">Explorer</div>
+            <div class="nav-link" onclick="switchView('wallet')">Wallet</div>
+            <div class="nav-link" onclick="switchView('dex')">Factory (Altcoins)</div>
+            <div class="nav-link" onclick="switchView('contracts')">Contracts</div>
+            <div class="nav-link" onclick="switchView('staking')">Staking</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- HOME (EXPLORER) -->
+        <div id="view-home" class="view-section active">
+            <div class="search-container">
+                <input type="text" class="search-input" id="search-input"
+                    placeholder="Search by Block Index, Transaction Hash, or Address...">
+                <button class="btn" onclick="searchChain()">Search</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Height</div>
+                    <div class="stat-value" id="stat-height">#0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Difficulty</div>
+                    <div class="stat-value" id="difficulty-display">Loading...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Supply</div>
+                    <div class="stat-value" id="supply-display">Loading...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Txs</div>
+                    <div class="stat-value" id="stat-txs">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Registered Tokens</div>
+                    <div class="stat-value" id="stat-tokens">1</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Contracts</div>
+                    <div class="stat-value" id="stat-contracts">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Latest Blocks</div>
+                <div id="blocks-list"></div>
+            </div>
+        </div>
+
+        <!-- WALLET -->
+        <div id="view-wallet" class="view-section">
+            <div class="card">
+                <div class="card-header">Connect Wallet</div>
+                <div class="form-group">
+                    <label class="form-label">Your Address</label>
+                    <input type="text" class="form-input" id="wallet-address"
+                        placeholder="Paste your wallet address here">
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn" onclick="loadWallet()">Load Balances</button>
+                    <button class="btn" style="background-color:#10b981;" onclick="requestFaucet()">Request Faucet (100
+                        MCT)</button>
+                </div>
+            </div>
+
+            <div class="card" id="wallet-details" style="display:none;">
+                <div class="card-header">Your Assets</div>
+                <div id="asset-list"></div>
+            </div>
+        </div>
+
+        <!-- DEX / FACTORY -->
+        <div id="view-dex" class="view-section">
+            <div class="card">
+                <div class="card-header">Create New Token</div>
+                <p style="color: #666; margin-bottom: 1rem;">Requirement: You must be a Validator (Stake > 0 MCT).</p>
+
+                <div class="form-group">
+                    <label class="form-label">Token Symbol (e.g. BTC)</label>
+                    <input type="text" class="form-input" id="token-symbol">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Token Name (e.g. Bitcoin)</label>
+                    <input type="text" class="form-input" id="token-name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Initial Supply</label>
+                    <input type="number" class="form-input" id="token-supply">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Owner Address</label>
+                    <input type="text" class="form-input" id="token-owner">
+                </div>
+                <button class="btn" onclick="createToken()">Create Token</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Existing Tokens</div>
+                <div id="token-list"></div>
+            </div>
+        </div>
+
+        <!-- CONTRACTS -->
+        <div id="view-contracts" class="view-section">
+            <div class="card">
+                <div class="card-header">Register Digital Contract</div>
+                <p style="color: #666; margin-bottom: 1rem;">Requirement: You must be a Validator (Stake > 0 MCT).</p>
+
+                <div class="form-group">
+                    <label class="form-label">Owner Address</label>
+                    <input type="text" class="form-input" id="contract-owner">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contract Data (JSON)</label>
+                    <textarea class="form-input" id="contract-data" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Metadata (Description)</label>
+                    <input type="text" class="form-input" id="contract-metadata">
+                </div>
+                <button class="btn" onclick="registerContract()">Register Contract</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Contract Registry</div>
+                <div id="contract-list"></div>
+            </div>
+        </div>
+
+        <!-- STAKING -->
+        <div id="view-staking" class="view-section">
+            <div class="card">
+                <div class="card-header">Proof of Validation (Staking)</div>
+                <p style="color: #666; margin-bottom: 1rem;">Stake MCT to become a Validator and unlock advanced
+                    features.</p>
+
+                <div class="form-group">
+                    <label class="form-label">Your Address</label>
+                    <input type="text" class="form-input" id="stake-address">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount to Stake (MCT)</label>
+                    <input type="number" class="form-input" id="stake-amount" placeholder="Amount">
+                </div>
+                <button class="btn" onclick="stakeCoins()">Stake & Become Validator</button>
+
+                <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+                <h3>Unstake & Claim Rewards</h3>
+                <div class="form-group">
+                    <label class="form-label">Amount to Unstake (MCT)</label>
+                    <input type="number" class="form-input" id="unstake-amount" placeholder="Amount">
+                </div>
+                <button class="btn" style="background-color: #ef4444;" onclick="unstakeCoins()">Unstake & Claim
+                    Rewards</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Active Validators</div>
+                <div id="validator-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal">
+            <div class="modal-body" id="modal-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const NODE_URL = 'http://localhost:5001';
+        let currentChain = [];
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`view-${viewName}`).classList.add('active');
+            // Update nav active state (simple logic)
+            event.target.classList.add('active');
+
+            if (viewName === 'home') fetchData();
+            if (viewName === 'dex') fetchState();
+            if (viewName === 'contracts') fetchState();
+            if (viewName === 'staking') fetchState();
+        }
+
+        async function fetchData() {
+            try {
+                const res = await fetch(`${NODE_URL}/chain`);
+                const data = await res.json();
+                currentChain = data.chain; // Store for search
+
+                document.getElementById('stat-height').textContent = `#${currentChain.length}`;
+                document.getElementById('difficulty-display').innerText = data.difficulty || '4';
+
+                let totalTxs = 0;
+                currentChain.forEach(b => totalTxs += b.transactions.length);
+                document.getElementById('stat-txs').textContent = totalTxs;
+
+                const blocksContainer = document.getElementById('blocks-list');
+                blocksContainer.innerHTML = '';
+                currentChain.slice().reverse().slice(0, 10).forEach(block => {
+                    blocksContainer.innerHTML += `
+                        <div class="list-item" onclick='showBlockDetails(${JSON.stringify(block)})' style="cursor:pointer;">
+                            <div style="display:flex; justify-content:space-between;">
+                                <span>Block #${block.index}</span>
+                                <span style="color:#666; font-size:0.8em;">${new Date(block.timestamp * 1000).toLocaleTimeString()}</span>
+                            </div>
+                            <div style="font-size:0.8em; color:#999;">Hash: ${block.previous_hash.substring(0, 16)}...</div>
+                        </div>
+                    `;
+                });
+
+                fetchState(); // Update other stats
+            } catch (e) { console.error(e); }
+        }
+
+        async function fetchState() {
+            try {
+                const res = await fetch(`${NODE_URL}/state`);
+                const state = await res.json();
+
+                // Update Stats
+                document.getElementById('stat-tokens').textContent = Object.keys(state.tokens).length;
+                document.getElementById('stat-contracts').textContent = Object.keys(state.contracts).length;
+                document.getElementById('supply-display').innerText = state.tokens["MCT"].supply + " MCT";
+
+                // Update Token List
+                const tokenList = document.getElementById('token-list');
+                tokenList.innerHTML = '';
+                for (const [symbol, info] of Object.entries(state.tokens)) {
+                    tokenList.innerHTML += `
+                        <div class="list-item">
+                            <strong>${symbol}</strong> (${info.name}) <br>
+                            <span style="font-size:0.8em; color:#666;">Supply: ${info.supply} | Owner: ${info.owner.substring(0, 8)}...</span>
+                        </div>
+                    `;
+                }
+
+                // Update Contract List
+                const contractList = document.getElementById('contract-list');
+                contractList.innerHTML = '';
+                for (const [hash, info] of Object.entries(state.contracts)) {
+                    contractList.innerHTML += `
+                        <div class="list-item" onclick='showContractDetails(${JSON.stringify(info)}, "${hash}")' style="cursor:pointer;">
+                            <strong>${info.metadata}</strong> <br>
+                            <span style="font-size:0.8em; color:#666;">Hash: ${hash.substring(0, 16)}... | Owner: ${info.owner.substring(0, 8)}...</span>
+                        </div>
+                    `;
+                }
+
+                // Update Validator List
+                const validatorList = document.getElementById('validator-list');
+                validatorList.innerHTML = '';
+                for (const [addr, stakeData] of Object.entries(state.stakes)) {
+                    // Handle new dict format or old int format
+                    let amount = 0;
+                    if (typeof stakeData === 'number') amount = stakeData;
+                    else if (stakeData.amount) amount = stakeData.amount;
+
+                    if (amount > 0) {
+                        validatorList.innerHTML += `
+                            <div class="list-item">
+                                <strong>${addr}</strong> <br>
+                                <span style="font-size:0.8em; color:#065f46; background:#d1fae5; padding:2px 6px; border-radius:4px;">Staked: ${amount} MCT</span>
+                            </div>
+                        `;
+                    }
+                }
+
+            } catch (e) { console.error(e); }
+        }
+
+        // --- SEARCH & DETAILS ---
+
+        function searchChain() {
+            const query = document.getElementById('search-input').value.trim();
+            if (!query) return;
+
+            // 1. Try Block Index
+            if (!isNaN(query)) {
+                const index = parseInt(query);
+                const block = currentChain.find(b => b.index === index);
+                if (block) return showBlockDetails(block);
+            }
+
+            // 2. Try Transaction Hash (Not indexed, so we scan blocks)
+            // Note: We don't have tx hashes in the block data explicitly in this simple implementation unless we hash them.
+            // But we can search by address.
+
+            // 3. Try Address
+            showAddressDetails(query);
+        }
+
+        function showBlockDetails(block) {
+            let txRows = '';
+            block.transactions.forEach(tx => {
+                txRows += `
+                    <tr>
+                        <td>${tx.type || 'TRANSFER'}</td>
+                        <td>${tx.sender === '0' ? 'COINBASE' : tx.sender.substring(0, 12) + '...'}</td>
+                        <td>${tx.recipient.substring(0, 12)}...</td>
+                        <td>${tx.amount} ${tx.symbol || 'MCT'}</td>
+                    </tr>
+                `;
+            });
+
+            const html = `
+                <h2>Block #${block.index}</h2>
+                <table class="details-table">
+                    <tr><th>Timestamp</th><td>${new Date(block.timestamp * 1000).toLocaleString()}</td></tr>
+                    <tr><th>Previous Hash</th><td>${block.previous_hash}</td></tr>
+                    <tr><th>Proof</th><td>${block.proof}</td></tr>
+                    <tr><th>Difficulty</th><td>${block.difficulty || 'N/A'}</td></tr>
+                </table>
+                <h3>Transactions (${block.transactions.length})</h3>
+                <table class="details-table">
+                    <thead><tr><th>Type</th><th>From</th><th>To</th><th>Amount</th></tr></thead>
+                    <tbody>${txRows || '<tr><td colspan="4">No Transactions</td></tr>'}</tbody>
+                </table>
+            `;
+            showModalHTML(html);
+        }
+
+        async function showAddressDetails(address) {
+            // Fetch Balance
+            const res = await fetch(`${NODE_URL}/balance/${address}`);
+            const data = await res.json();
+            const balances = data.balances || { 'MCT': data.balance || 0 };
+
+            let balanceRows = '';
+            for (const [sym, amt] of Object.entries(balances)) {
+                balanceRows += `<li><strong>${sym}:</strong> ${amt}</li>`;
+            }
+
+            // Find Txs
+            let txRows = '';
+            currentChain.forEach(block => {
+                block.transactions.forEach(tx => {
+                    if (tx.sender === address || tx.recipient === address) {
+                        txRows += `
+                            <tr>
+                                <td>${block.index}</td>
+                                <td>${tx.type || 'TRANSFER'}</td>
+                                <td>${tx.sender === address ? '<span style="color:red">OUT</span>' : '<span style="color:green">IN</span>'}</td>
+                                <td>${tx.amount} ${tx.symbol || 'MCT'}</td>
+                            </tr>
+                        `;
+                    }
+                });
+            });
+
+            const html = `
+                <h2>Address Details</h2>
+                <p><strong>${address}</strong></p>
+                <div class="card">
+                    <h3>Balances</h3>
+                    <ul>${balanceRows}</ul>
+                </div>
+                <h3>Transaction History</h3>
+                <table class="details-table">
+                    <thead><tr><th>Block</th><th>Type</th><th>Direction</th><th>Amount</th></tr></thead>
+                    <tbody>${txRows || '<tr><td colspan="4">No Transactions Found</td></tr>'}</tbody>
+                </table>
+            `;
+            showModalHTML(html);
+        }
+
+        function showContractDetails(info, hash) {
+            const html = `
+                <h2>Digital Contract</h2>
+                <table class="details-table">
+                    <tr><th>Hash</th><td>${hash}</td></tr>
+                    <tr><th>Owner</th><td>${info.owner}</td></tr>
+                    <tr><th>Metadata</th><td>${info.metadata}</td></tr>
+                    <tr><th>Timestamp</th><td>${new Date(info.timestamp * 1000).toLocaleString()}</td></tr>
+                </table>
+                <h3>Data</h3>
+                <pre style="background:#eee; padding:10px;">${JSON.stringify(info.data, null, 2)}</pre>
+            `;
+            showModalHTML(html);
+        }
+
+        function showModalHTML(html) {
+            document.getElementById('modal-content').innerHTML = html;
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        // ... (loadWallet, createToken, registerContract, stakeCoins, unstakeCoins, requestFaucet, postTx, closeModal remain unchanged) ...
+
+        async function loadWallet() {
+            const address = document.getElementById('wallet-address').value;
+            if (!address) return alert("Enter address");
+
+            document.getElementById('wallet-details').style.display = 'block';
+            const assetList = document.getElementById('asset-list');
+            assetList.innerHTML = 'Loading...';
+
+            try {
+                const res = await fetch(`${NODE_URL}/state`);
+                const state = await res.json();
+
+                assetList.innerHTML = '';
+                let hasAssets = false;
+
+                // Check MCT Balance
+                const mctBal = state.balances["MCT"][address] || 0;
+                assetList.innerHTML += `<div class="list-item"><strong>MCT</strong>: ${mctBal}</div>`;
+
+                // Check other tokens
+                for (const [symbol, balances] of Object.entries(state.balances)) {
+                    if (symbol !== "MCT" && balances[address]) {
+                        assetList.innerHTML += `<div class="list-item"><strong>${symbol}</strong>: ${balances[address]}</div>`;
+                        hasAssets = true;
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function createToken() {
+            const body = {
+                symbol: document.getElementById('token-symbol').value,
+                name: document.getElementById('token-name').value,
+                supply: parseInt(document.getElementById('token-supply').value),
+                owner: document.getElementById('token-owner').value
+            };
+            postTx('/token/create', body);
+        }
+
+        async function registerContract() {
+            const body = {
+                owner: document.getElementById('contract-owner').value,
+                data: JSON.parse(document.getElementById('contract-data').value),
+                metadata: document.getElementById('contract-metadata').value
+            };
+            postTx('/contract/register', body);
+        }
+
+        async function stakeCoins() {
+            const body = {
+                address: document.getElementById('stake-address').value,
+                amount: parseInt(document.getElementById('stake-amount').value)
+            };
+            postTx('/stake', body);
+        }
+
+        async function unstakeCoins() {
+            const body = {
+                address: document.getElementById('stake-address').value,
+                amount: parseInt(document.getElementById('unstake-amount').value)
+            };
+            postTx('/unstake', body);
+        }
+
+        async function requestFaucet() {
+            const address = document.getElementById('wallet-address').value;
+            if (!address) return alert("Enter address first");
+
+            const body = { address: address };
+            postTx('/faucet', body);
+        }
+
+        async function postTx(endpoint, body) {
+            try {
+                const res = await fetch(`${NODE_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (res.ok) alert("Success: " + data.message);
+                else alert("Error: " + (data.message || await res.text()));
+            } catch (e) { alert("Network Error"); }
+        }
+
+        function closeModal(e) {
+            if (e.target.id === 'modal-overlay') document.getElementById('modal-overlay').style.display = 'none';
+        }
+
+        // Init
+        fetchData();
+        setInterval(fetchData, 5000);
+    </script>
+</body>
+
+</html>

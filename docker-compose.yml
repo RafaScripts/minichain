@@ -1,0 +1,48 @@
+version: '3'
+
+services:
+  node1:
+    build: ./app
+    ports:
+      - "5001:5000"
+    environment:
+      - PEERS=node2:5000,node3:5000
+    command: python node.py --port 5000
+    networks:
+      - blockchain_net
+
+  node2:
+    build: ./app
+    ports:
+      - "5002:5000"
+    environment:
+      - PEERS=node1:5000,node3:5000
+    command: python node.py --port 5000
+    networks:
+      - blockchain_net
+
+  node3:
+    build: ./app
+    ports:
+      - "5003:5000"
+    environment:
+      - PEERS=node1:5000,node2:5000
+    command: python node.py --port 5000
+    networks:
+      - blockchain_net
+
+  # We can use a simple python server to serve the dashboard
+  dashboard:
+    image: python:3.9-slim
+    working_dir: /app
+    volumes:
+      - ./app/templates:/app
+    ports:
+      - "8080:8000"
+    command: python -m http.server 8000
+    networks:
+      - blockchain_net
+
+networks:
+  blockchain_net:
+    driver: bridge
